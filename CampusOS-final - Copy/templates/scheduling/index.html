@@ -1,0 +1,368 @@
+
+{% extends "base.html" %}
+
+{% block title %}Disk Scheduling | CampusOS{% endblock %}
+{% block page_heading %}Disk Scheduling{% endblock %}
+
+{% block content %}
+
+<div class="scheduling-page">
+
+    <!-- HERO -->
+    <section class="schedule-hero">
+        <div class="hero-content">
+            
+            <h1>Disk Scheduling <span>Visualizer</span></h1>
+            <p>
+                Explore how operating systems organize disk requests
+                and move the disk head efficiently.
+            </p>
+
+            <div class="hero-stats">
+                <div>
+                    <strong>05</strong>
+                    <span>Algorithms</span>
+                </div>
+                <div>
+                    <strong>02</strong>
+                    <span>Modes</span>
+                </div>
+                <div>
+                    <strong>LIVE</strong>
+                    <span>Simulation</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-visual">
+            <div class="disk-orbit orbit-one"></div>
+            <div class="disk-orbit orbit-two"></div>
+            <div class="disk-core">
+                <span>DISK</span>
+                <strong>IO</strong>
+            </div>
+            <div class="orbit-dot dot-one"></div>
+            <div class="orbit-dot dot-two"></div>
+            <div class="orbit-dot dot-three"></div>
+        </div>
+    </section>
+
+    <!-- NAVIGATION -->
+    <section class="mode-navigation">
+
+        <button class="mode-tab active" data-mode="simulation">
+            <span class="mode-icon">⚡</span>
+            <span>
+                <strong>Simulation</strong>
+                <small>Run and visualize</small>
+            </span>
+        </button>
+
+        <button class="mode-tab" data-mode="comparison">
+            <span class="mode-icon">▥</span>
+            <span>
+                <strong>Comparison</strong>
+                <small>Compare performance</small>
+            </span>
+        </button>
+
+    </section>
+
+    <!-- SIMULATION PAGE -->
+    <section class="mode-panel active" id="simulationMode">
+
+        <div class="section-heading">
+            <div>
+                <span class="section-kicker">INTERACTIVE SIMULATOR</span>
+                <h2>Configure Simulation</h2>
+                <p>Set your disk parameters and run an algorithm.</p>
+            </div>
+        </div>
+
+        <div class="simulator-grid">
+
+            <!-- INPUT CARD -->
+            <div class="schedule-card configuration-card">
+
+                <h3>Simulation Parameters</h3>
+
+                <form id="schedulingForm">
+
+                    <div class="form-group">
+                        <label for="algorithm">Scheduling Algorithm</label>
+
+                        <select id="algorithm" required>
+                            <option value="fcfs">FCFS</option>
+                            <option value="sstf" selected>SSTF</option>
+                            <option value="scan">SCAN</option>
+                            <option value="c-scan">C-SCAN</option>
+                            <option value="look">LOOK</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="requests">Disk Request Queue</label>
+
+                        <input
+                            type="text"
+                            id="requests"
+                            value="82, 170, 43, 140, 24, 16, 190"
+                            placeholder="82, 170, 43, 140"
+                            required
+                        >
+
+                        <small>Separate requests with commas.</small>
+                    </div>
+
+                    <div class="parameter-row">
+
+                        <div class="form-group">
+                            <label for="head">Initial Head</label>
+                            <input
+                                type="number"
+                                id="head"
+                                value="50"
+                                min="0"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="diskSize">Disk Size</label>
+                            <input
+                                type="number"
+                                id="diskSize"
+                                value="200"
+                                min="2"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="form-group">
+                        <label for="direction">Head Direction</label>
+
+                        <select id="direction">
+                            <option value="right" selected>Right →</option>
+                            <option value="left">← Left</option>
+                        </select>
+                    </div>
+
+                    <button
+                        type="submit"
+                        id="runSchedulingBtn"
+                        class="primary-action"
+                    >
+                        ▶ Run Simulation
+                    </button>
+
+                </form>
+            </div>
+
+            <!-- INFORMATION CARD -->
+            <div class="schedule-card info-card">
+
+                <span class="section-kicker">HOW IT WORKS</span>
+                <h3>Disk Scheduling</h3>
+
+                <p>
+                    The disk scheduler decides which pending I/O request
+                    should be serviced next.
+                </p>
+
+                <div class="info-steps">
+
+                    <div class="info-step">
+                        <span>01</span>
+                        <div>
+                            <strong>Input Requests</strong>
+                            <small>Provide the cylinder request queue.</small>
+                        </div>
+                    </div>
+
+                    <div class="info-step">
+                        <span>02</span>
+                        <div>
+                            <strong>Select Algorithm</strong>
+                            <small>Choose how requests will be served.</small>
+                        </div>
+                    </div>
+
+                    <div class="info-step">
+                        <span>03</span>
+                        <div>
+                            <strong>Visualize Movement</strong>
+                            <small>Observe each head movement.</small>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="tip-box">
+                    <strong>Learning Tip</strong>
+                    <p>
+                        Use Next and Previous to observe how the disk head
+                        visits each cylinder.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- SIMULATION RESULT -->
+        <div
+            class="schedule-card result-card"
+            id="schedulingResult"
+            hidden
+        >
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-kicker">SIMULATION OUTPUT</span>
+                    <h2>Performance Results</h2>
+                </div>
+
+                <span class="live-indicator">● COMPLETED</span>
+            </div>
+
+            <div id="resultSummary" class="result-summary"></div>
+
+            <h3 class="subsection-title">Head Movement Sequence</h3>
+            <div id="movementSequence"></div>
+
+            <div id="movementDetails"></div>
+
+            <!-- NODE ANIMATION -->
+            <div class="learning-card" id="learningArea" hidden>
+
+                <div class="learning-top">
+
+                    <div>
+                        <span class="section-kicker">CURRENT ALGORITHM</span>
+                        <h3 id="learningAlgorithm">SSTF</h3>
+                    </div>
+
+                    <span class="step-counter" id="stepCounter">
+                        Step 1 / 8
+                    </span>
+
+                </div>
+
+                <div class="learning-progress">
+                    <div id="learningProgressBar"></div>
+                </div>
+
+                <h4 class="subsection-title">Disk Head Movement</h4>
+
+                <div class="learning-track" id="learningTrack">
+                    <p class="empty-learning">
+                        The node visualization will appear here.
+                    </p>
+                </div>
+
+                <div class="learning-explanation" id="learningExplanation">
+                    <span class="explanation-icon">💡</span>
+                    <div>
+                        <strong>Simulation explanation</strong>
+                        <p>Run the simulation to see each movement.</p>
+                    </div>
+                </div>
+
+                <div class="learning-controls">
+
+                    <button
+                        type="button"
+                        id="previousStep"
+                        class="secondary-action"
+                        disabled
+                    >
+                        ← Previous
+                    </button>
+
+                    <button
+                        type="button"
+                        id="playLearning"
+                        class="primary-action"
+                        disabled
+                    >
+                        ▶ Play
+                    </button>
+
+                    <button
+                        type="button"
+                        id="nextStep"
+                        class="secondary-action"
+                        disabled
+                    >
+                        Next →
+                    </button>
+
+                </div>
+
+                <p class="learning-note">
+                    Use the controls to move through the disk request sequence.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- COMPARISON PAGE -->
+    <section class="mode-panel" id="comparisonMode">
+
+        <div class="section-heading">
+            <div>
+                <span class="section-kicker">PERFORMANCE ANALYSIS</span>
+                <h2>Algorithm Comparison</h2>
+                <p>
+                    Compare all five algorithms using the same request queue.
+                </p>
+            </div>
+        </div>
+
+        <div class="schedule-card comparison-card">
+
+            <div class="comparison-intro">
+                <div>
+                    <h3>Compare Algorithms</h3>
+                    <p>
+                        Each algorithm will process the same disk requests
+                        and initial head position.
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    id="runComparison"
+                    class="primary-action"
+                >
+                    ⇄ Compare All
+                </button>
+            </div>
+
+            <div id="comparisonResults">
+
+                <div class="comparison-empty">
+                    <span>▥</span>
+                    <h3>No comparison yet</h3>
+                    <p>
+                        Run Compare All to see the performance of
+                        FCFS, SSTF, SCAN, C-SCAN and LOOK.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/scheduling.js') }}"></script>
+
+{% endblock %}

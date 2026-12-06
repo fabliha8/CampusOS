@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Course Management | CampusOS{% endblock %}
+{% block page_heading %}Course Management{% endblock %}
+{% block breadcrumb %}WORKSPACE / COURSES{% endblock %}
+
+{% block content %}
+<div class="module-page course-page">
+    <section class="module-intro">
+        <div class="module-intro-copy">
+            
+            <h1>Course Management</h1>
+            <p>Create course records, enroll students and review each course roster.</p>
+        </div>
+       
+    </section>
+
+    <section class="module-metrics course-metrics" aria-label="Course overview">
+        <article class="module-metric-card">
+            <span class="metric-label">TOTAL COURSES</span>
+            <div class="metric-value-row"><strong id="course-total-count">—</strong><span class="metric-symbol">▤</span></div>
+            <small>Courses in the academic catalog</small>
+        </article>
+        <article class="module-metric-card">
+            <span class="metric-label">ENROLLMENT</span>
+            <div class="metric-value-row"><strong class="metric-word">Available</strong><span class="metric-symbol">⇄</span></div>
+            <small>Connect students with courses</small>
+        </article>
+        <article class="module-metric-card">
+            <span class="metric-label">COURSE ROSTERS</span>
+            <div class="metric-value-row"><strong class="metric-word">Ready</strong><span class="metric-symbol">☷</span></div>
+            <small>View enrolled students by course</small>
+        </article>
+    </section>
+
+    <div class="module-two-column course-primary-grid">
+        <section class="ui-panel course-form-panel">
+            <div class="ui-panel-heading">
+                <div class="panel-heading-icon">＋</div>
+                <div><span class="panel-kicker">CATALOG SETUP</span><h2 id="course-form-title">Add New Course</h2><p>Create a course for the student workspace.</p></div>
+            </div>
+            <form id="course-form" class="modern-form">
+                <input type="hidden" id="course-id">
+                <div class="form-field"><label for="course-code">Course Code <span class="required-mark">*</span></label><input id="course-code" required placeholder="e.g. CSE-4877" autocomplete="off"></div>
+                <div class="form-field"><label for="course-name">Course Name <span class="required-mark">*</span></label><input id="course-name" required placeholder="Enter course name" autocomplete="off"></div>
+                <div class="form-actions modern-form-actions">
+                    <button class="btn btn-primary" type="submit" id="course-save">＋ Add Course</button>
+                    <button class="btn btn-secondary" type="button" id="course-cancel" hidden>Cancel</button>
+                </div>
+            </form>
+            <p id="course-message" class="module-message" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="ui-panel course-list-panel">
+            <div class="ui-panel-heading panel-heading-spread">
+                <div class="panel-heading-main"><div class="panel-heading-icon">▤</div><div><span class="panel-kicker">ACADEMIC CATALOG</span><h2>Course List</h2><p>Manage available course records.</p></div></div>
+                <button class="btn btn-secondary refresh-button" id="course-refresh" type="button"><span>↻</span> Refresh</button>
+            </div>
+            <div class="table-meta-row"><span><i class="table-live-dot"></i> Course catalog</span><span>All courses</span></div>
+            <div class="table-wrapper modern-table-wrapper">
+                <table class="student-table modern-table">
+                    <thead><tr><th>COURSE ID</th><th>COURSE CODE</th><th>COURSE NAME</th><th>ACTIONS</th></tr></thead>
+                    <tbody id="course-list"><tr><td colspan="4" class="table-loading-cell">Loading courses...</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <div class="module-two-column course-secondary-grid">
+        <section class="ui-panel enrollment-panel">
+            <div class="ui-panel-heading">
+                <div class="panel-heading-icon">⇄</div>
+                <div><span class="panel-kicker">STUDENT ↔ COURSE</span><h2>Student Enrollment</h2><p>Assign a student to an academic course.</p></div>
+            </div>
+            <form id="enrollment-form" class="modern-form">
+                <div class="form-field"><label for="enroll-student">Student</label><select id="enroll-student" required><option value="">Select Student</option></select></div>
+                <div class="form-field"><label for="enroll-course">Course</label><select id="enroll-course" required><option value="">Select Course</option></select></div>
+                <div class="form-actions modern-form-actions"><button class="btn btn-primary" type="submit">Enroll Student <span class="button-arrow">→</span></button></div>
+            </form>
+            <p id="enrollment-message" class="module-message" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="ui-panel roster-panel">
+            <div class="ui-panel-heading">
+                <div class="panel-heading-icon">☷</div>
+                <div><span class="panel-kicker">COURSE ROSTER</span><h2>Course-wise Students</h2><p>Choose a course to view its enrolled students.</p></div>
+            </div>
+            <div class="form-field roster-select-field"><label for="view-course">Select Course</label><select id="view-course"><option value="">Select Course</option></select></div>
+            <div class="table-wrapper modern-table-wrapper roster-table-wrapper">
+                <table class="student-table modern-table">
+                    <thead><tr><th>STUDENT ID</th><th>FULL NAME</th><th>EMAIL ADDRESS</th></tr></thead>
+                    <tbody id="course-students"><tr><td colspan="3" class="table-loading-cell">Select a course to view its roster.</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+<script src="{{ url_for('static', filename='js/courses.js', v='20261206-modules3') }}"></script>
+{% endblock %}

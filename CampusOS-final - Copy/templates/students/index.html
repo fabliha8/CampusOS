@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Student Management | CampusOS{% endblock %}
+{% block page_heading %}Student Management{% endblock %}
+{% block breadcrumb %}WORKSPACE / STUDENTS{% endblock %}
+
+{% block content %}
+<div class="module-page student-page">
+    <section class="module-intro">
+        <div class="module-intro-copy">
+            
+            <h1>Student Management</h1>
+            <p>Manage student profiles and keep academic workspaces organized in one place.</p>
+        </div>
+
+    </section>
+
+    <section class="module-metrics student-metrics" aria-label="Student overview">
+        <article class="module-metric-card">
+            <span class="metric-label">TOTAL STUDENTS</span>
+            <div class="metric-value-row"><strong id="student-total-count">—</strong><span class="metric-symbol">♙</span></div>
+            <small>Registered in this workspace</small>
+        </article>
+
+        <article class="module-metric-card">
+            <span class="metric-label">AVAILABLE ACTIONS</span>
+            <div class="metric-value-row"><strong class="metric-word">Create · Edit</strong><span class="metric-symbol">＋</span></div>
+            <small>Update or remove student profiles</small>
+        </article>
+    </section>
+
+    <div class="module-two-column student-workspace-grid">
+        <section class="ui-panel student-form-panel">
+            <div class="ui-panel-heading">
+                <div class="panel-heading-icon">＋</div>
+                <div><span class="panel-kicker">STUDENT PROFILE</span><h2 id="form-title">Add New Student</h2><p>Enter the student details below.</p></div>
+            </div>
+            <form id="student-form" class="modern-form">
+                <input type="hidden" id="student-id">
+                <div class="form-field">
+                    <label for="student-code">Student ID <span class="required-mark">*</span></label>
+                    <input type="text" id="student-code" name="student_code" placeholder="e.g. C12345" autocomplete="off" required>
+                </div>
+                <div class="form-field">
+                    <label for="full-name">Full Name <span class="required-mark">*</span></label>
+                    <input type="text" id="full-name" placeholder="Enter full name" autocomplete="name" required>
+                </div>
+                <div class="form-field">
+                    <label for="email">Email Address <span class="optional-label">OPTIONAL</span></label>
+                    <input type="email" id="email" placeholder="student@example.com" autocomplete="email">
+                </div>
+                <div class="form-actions modern-form-actions">
+                    <button type="submit" class="btn btn-primary" id="save-button">＋ Add Student</button>
+                    <button type="button" class="btn btn-secondary" id="cancel-button" hidden>Cancel Edit</button>
+                </div>
+            </form>
+            <p id="student-message" class="module-message" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="ui-panel student-list-panel">
+            <div class="ui-panel-heading panel-heading-spread">
+                <div class="panel-heading-main">
+                    <div class="panel-heading-icon">▤</div>
+                    <div><span class="panel-kicker">RECORDS</span><h2>Student Directory</h2><p>All student profiles stored in CampusOS.</p></div>
+                </div>
+                <button class="btn btn-secondary refresh-button" id="refresh-button" type="button"><span>↻</span> Refresh</button>
+            </div>
+            <div class="table-meta-row"><span><i class="table-live-dot"></i>Student records</span></div>
+            <div class="table-wrapper modern-table-wrapper">
+                <table class="student-table modern-table">
+                    <thead><tr><th>STUDENT ID</th><th>FULL NAME</th><th>EMAIL ADDRESS</th><th>ACTIONS</th></tr></thead>
+                    <tbody id="student-list"><tr><td colspan="4" class="table-loading-cell">Loading students...</td></tr></tbody>
+                </table>
+            </div>
+           
+        </section>
+    </div>
+</div>
+<script src="{{ url_for('static', filename='js/students.js', v='20261206-modules3') }}"></script>
+{% endblock %}

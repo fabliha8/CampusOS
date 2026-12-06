@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}LRU Buffer Cache | CampusOS{% endblock %}
+{% block page_heading %}LRU Buffer Cache{% endblock %}
+{% block content %}
+<div class="cache-page" id="lruSimulator">
+    <section class="cache-hero">
+        <div class="cache-hero-copy">
+            <span class="cache-eyebrow">SIMULATOR / MEMORY &amp; I/O</span>
+            <h1>LRU Buffer Cache Simulator</h1>
+            <p>Watch how recently used disk blocks stay in memory, how cache hits avoid disk reads, and how the least recently used block is selected for replacement.</p>
+            <div class="cache-hero-tags"><span>Live memory view</span><span>Step-by-step playback</span><span>LRU replacement</span></div>
+        </div>
+        <div class="cache-hero-art" aria-hidden="true">
+            <div class="cache-chip"><span>BUFFER</span><strong>LRU</strong><small>MEMORY CACHE</small></div>
+            <div class="cache-chip-lines"><i></i><i></i><i></i><i></i></div>
+        </div>
+    </section>
+
+    <section class="cache-kpis" aria-live="polite">
+        <article class="cache-kpi"><span>HIT RATE</span><strong id="kpiHitRate">—</strong><small>Requests served from cache</small></article>
+        <article class="cache-kpi"><span>CACHE HITS</span><strong id="kpiHits">0</strong><small>Disk reads avoided</small></article>
+        <article class="cache-kpi"><span>DISK READS</span><strong id="kpiDiskReads">0</strong><small>One read per cache miss</small></article>
+        <article class="cache-kpi"><span>EVICTIONS</span><strong id="kpiEvictions">0</strong><small>Blocks removed from cache</small></article>
+    </section>
+
+    <div class="cache-main-grid">
+        <section class="cache-panel cache-controls-panel">
+            <div class="cache-panel-heading"><div><span class="cache-step-label">01 · CONFIGURE</span><h2>Build your access scenario</h2></div><span class="cache-heading-icon">⚙</span></div>
+            <label class="cache-field-label" for="cacheScenario">Learning scenario</label>
+            <select id="cacheScenario" class="cache-input">
+                <option value="locality">Good locality — working set fits</option>
+                <option value="sequential">Sequential scan — no reuse</option>
+                <option value="thrashing">Thrashing — working set is too large</option>
+                <option value="mixed">Mixed access — realistic pattern</option>
+                <option value="custom">Custom request sequence</option>
+            </select>
+            <div class="cache-scenario-note" id="scenarioNote">A small group of blocks is reused repeatedly. Because the working set fits in cache, later accesses should become hits.</div>
+
+            <div class="cache-field-row">
+                <label class="cache-field-label" for="cacheCapacity">Cache capacity <span class="cache-muted">(frames)</span></label>
+                <div class="cache-capacity-control"><input id="cacheCapacity" class="cache-input" type="number" min="1" max="32" value="3"><span>frames</span></div>
+            </div>
+            <label class="cache-field-label" for="cacheRequests">Disk block request sequence</label>
+            <textarea id="cacheRequests" class="cache-input cache-sequence-input" rows="4" spellcheck="false">1, 2, 3, 1, 2, 3, 1, 2, 3</textarea>
+            <p class="cache-help">Enter non-negative block numbers separated by commas or spaces. Maximum 200 requests.</p>
+            <div class="cache-actions">
+                <button class="cache-btn cache-btn-primary" id="runCacheBtn">▶ Run simulation</button>
+                <button class="cache-btn cache-btn-secondary" id="resetCacheBtn">↺ Reset</button>
+            </div>
+            <div class="cache-message" id="cacheMessage" role="status"></div>
+            <div class="cache-divider"></div>
+            <div class="cache-concept-box"><strong>What does LRU mean?</strong><p>LRU keeps the blocks used most recently. When the cache is full and a new block arrives, the block that has not been used for the longest time is evicted.</p></div>
+        </section>
+
+        <section class="cache-panel cache-memory-panel">
+            <div class="cache-panel-heading"><div><span class="cache-step-label">02 · MEMORY VIEW</span><h2>Cache memory frames</h2></div><span class="cache-live-indicator"><i></i> LIVE VIEW</span></div>
+            <div class="cache-order-legend"><span><i class="legend-lru"></i> LRU · least recent</span><span><i class="legend-mru"></i> MRU · most recent</span></div>
+            <div class="cache-frames" id="cacheFrames"><div class="cache-empty-state">Run a scenario to populate the cache frames.</div></div>
+            <div class="cache-pointer-row"><div><span class="pointer-dot pointer-lru"></span><span>LRU pointer</span><strong id="lruPointer">—</strong></div><div><span class="pointer-dot pointer-mru"></span><span>MRU pointer</span><strong id="mruPointer">—</strong></div></div>
+            <div class="cache-current-event" id="cacheCurrentEvent"><div class="event-placeholder-icon">↳</div><div><strong>Waiting for first access</strong><p>Run the simulation. Each request will update this memory view.</p></div></div>
+        </section>
+    </div>
+
+    <section class="cache-panel cache-walkthrough-panel">
+        <div class="cache-panel-heading"><div><span class="cache-step-label">03 · WALK THROUGH</span><h2>Access-by-access playback</h2><p class="cache-subheading">Pause on any request and inspect exactly what changed.</p></div><div class="cache-playback-controls"><button class="cache-btn cache-btn-small" id="prevCacheStep" disabled>← Previous</button><button class="cache-btn cache-btn-primary cache-btn-small" id="playCacheSteps" disabled>▶ Auto play</button><button class="cache-btn cache-btn-small" id="nextCacheStep" disabled>Next →</button></div></div>
+        <div class="cache-progress-top"><span id="cacheStepCounter">No simulation loaded</span><span id="cacheProgressPercent">0%</span></div>
+        <div class="cache-progress-track"><div id="cacheProgressBar"></div></div>
+        <div class="cache-timeline" id="cacheTimeline"><p>Run a simulation to create the access timeline.</p></div>
+        <div class="cache-explanation-grid">
+            <div class="cache-explanation-main"><span class="cache-step-label">CURRENT ACCESS DECISION</span><div class="cache-result-line"><span id="cacheResultBadge" class="cache-result-badge neutral">WAITING</span><strong id="cacheRequestedBlock">No block selected</strong></div><h3 id="cacheDecisionTitle">The cache is ready to learn</h3><p id="cacheDecisionText">The simulator will explain whether a request is a hit or a miss, whether a disk read occurs, and why a block is moved or evicted.</p></div>
+            <div class="cache-explanation-side"><span class="cache-step-label">MISS CLASSIFICATION</span><strong id="cacheMissType">—</strong><p id="cacheMissText">A miss classification appears when a requested block is not in the cache.</p></div>
+        </div>
+    </section>
+
+    <section class="cache-insight-grid">
+        <article class="cache-panel"><div class="cache-panel-heading"><div><span class="cache-step-label">04 · PERFORMANCE</span><h2>What did the cache save?</h2></div></div><div class="cache-performance-bars" id="cachePerformanceBars"><p>Performance will appear after the simulation.</p></div><div class="cache-formula-note"><strong>Hit rate</strong> = (Cache hits ÷ Total requests) × 100<br><strong>Miss rate</strong> = (Cache misses ÷ Total requests) × 100<br><strong>Disk reads avoided</strong> = Number of cache hits</div></article>
+        <article class="cache-panel"><div class="cache-panel-heading"><div><span class="cache-step-label">05 · LEARN THE RULE</span><h2>How LRU makes a decision</h2></div></div><ol class="cache-rule-list"><li><span>1</span><div><strong>Check the requested block</strong><p>If it is already in cache, it is a HIT.</p></div></li><li><span>2</span><div><strong>Refresh its recency</strong><p>A hit moves that block to the MRU end.</p></div></li><li><span>3</span><div><strong>Handle a miss</strong><p>Read the block from disk. Use an empty frame if available.</p></div></li><li><span>4</span><div><strong>Replace the LRU block</strong><p>If full, remove the block at the LRU end, then insert the new block as MRU.</p></div></li></ol></article>
+    </section>
+
+    <details class="cache-panel cache-collapsible cache-trace-panel"><summary class="cache-collapse-summary"><div><span class="cache-step-label">DETAILS / FULL TRACE</span><strong>Request trace and cache state</strong><small>Select a row to jump to that exact step.</small></div><span class="cache-trace-count" id="cacheTraceCount">0 accesses</span><span class="cache-collapse-mark">＋</span></summary><div class="cache-table-wrap"><table class="cache-trace-table"><thead><tr><th>STEP</th><th>REQUEST</th><th>RESULT</th><th>MISS TYPE</th><th>EVICTED</th><th>CACHE ORDER · LRU → MRU</th></tr></thead><tbody id="cacheTraceBody"><tr><td colspan="6" class="cache-table-empty">No trace yet. Run a scenario above.</td></tr></tbody></table></div></details>
+
+    <details class="cache-panel cache-collapsible cache-history-panel"><summary class="cache-collapse-summary"><div><span class="cache-step-label">SAVED RUNS</span><strong>Recent simulation history</strong><small>Review the results of previous cache runs.</small></div><button class="cache-btn cache-btn-secondary cache-btn-small" id="refreshCacheHistory" type="button">↻ Refresh</button><span class="cache-collapse-mark">＋</span></summary><div id="cacheHistory" class="cache-history-list"><p>Loading recent runs…</p></div></details>
+</div>
+<script src="{{ url_for('static', filename='js/cache.js') }}"></script>
+{% endblock %}

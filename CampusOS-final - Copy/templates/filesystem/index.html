@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Virtual File Explorer | CampusOS{% endblock %}
+{% block page_heading %}Virtual File Explorer{% endblock %}
+{% block breadcrumb %}WORKSPACE / FILE SYSTEM{% endblock %}
+
+{% block content %}
+<div class="module-page filesystem-page">
+    <section class="module-intro">
+        <div class="module-intro-copy">
+            <span class="module-kicker"><span class="kicker-dot"></span> VIRTUAL STORAGE</span>
+            <h1>Virtual File Explorer</h1>
+            <p>Browse student workspaces, course folders and allocated files across the virtual disk.</p>
+        </div>
+  
+    </section>
+
+    <section class="module-metrics filesystem-metrics" aria-label="File system summary">
+        <article class="module-metric-card"><span class="metric-label">STUDENT WORKSPACES</span><div class="metric-value-row"><strong id="fs-students">0</strong><span class="metric-symbol">♙</span></div><small>Student root directories</small></article>
+        <article class="module-metric-card"><span class="metric-label">TOTAL FOLDERS</span><div class="metric-value-row"><strong id="fs-folders">0</strong><span class="metric-symbol">▰</span></div><small>Course and workspace folders</small></article>
+        <article class="module-metric-card"><span class="metric-label">TOTAL FILES</span><div class="metric-value-row"><strong id="fs-files">0</strong><span class="metric-symbol">▤</span></div><small>Virtual academic files</small></article>
+    </section>
+
+    <section class="ui-panel explorer-panel">
+        <div class="ui-panel-heading panel-heading-spread explorer-main-heading">
+            <div class="panel-heading-main"><div class="panel-heading-icon">▣</div><div><span class="panel-kicker">FILE BROWSER</span><h2>My Virtual Storage</h2><p>Open a workspace or course directory to inspect its contents.</p></div></div>
+            <button type="button" class="btn btn-secondary refresh-button" id="back-button" disabled><span>←</span> Back</button>
+        </div>
+
+        <div class="explorer-toolbar">
+            <div class="explorer-breadcrumb"><span class="breadcrumb-home">⌂</span><span id="explorer-path">All Student Workspaces</span></div>
+            <span class="explorer-storage-label"><i class="table-live-dot"></i> Local virtual disk</span>
+        </div>
+
+        <div id="explorer-message" class="explorer-message" role="status" aria-live="polite">Loading directories...</div>
+        <div id="folder-list" class="explorer-grid"></div>
+
+        <div id="file-section" class="file-section explorer-file-section">
+            <div class="subsection-heading"><div><span class="panel-kicker">DIRECTORY CONTENTS</span><h3>Files in this location</h3></div><span class="subsection-note">Select Details to inspect block mapping</span></div>
+            <div class="table-wrapper modern-table-wrapper">
+                <table class="explorer-table modern-table">
+                    <thead><tr><th>FILE NAME</th><th>SIZE (BLOCKS)</th><th>ALLOCATION</th><th>STARTING BLOCK</th><th>ACTIONS</th></tr></thead>
+                    <tbody id="file-list"><tr><td colspan="5" class="table-loading-cell">Open a folder to view files.</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section id="file-details-section" class="ui-panel file-details-panel" hidden>
+        <div class="ui-panel-heading panel-heading-spread">
+            <div class="panel-heading-main"><div class="panel-heading-icon">⌕</div><div><span class="panel-kicker">INSPECTION</span><h2>File Details &amp; Disk Mapping</h2><p id="file-details-name">Selected file information</p></div></div>
+            <button type="button" id="close-file-details" class="btn btn-secondary">Close Details</button>
+        </div>
+        <div class="module-metrics details-metrics">
+            <article class="module-metric-card"><span class="metric-label">ALLOCATION METHOD</span><div class="metric-value-row"><strong id="details-allocation" class="metric-word">—</strong></div></article>
+            <article class="module-metric-card"><span class="metric-label">ALLOCATED BLOCKS</span><div class="metric-value-row"><strong id="details-total-blocks">0</strong></div></article>
+            <article class="module-metric-card"><span class="metric-label">OCCUPIED CYLINDERS</span><div class="metric-value-row"><strong id="details-total-cylinders">0</strong></div></article>
+        </div>
+        <div class="details-two-column">
+            <div class="details-table-block"><div class="subsection-heading"><div><span class="panel-kicker">ADDRESS TRANSLATION</span><h3>Block-to-Cylinder Mapping</h3></div></div><div class="table-wrapper modern-table-wrapper"><table class="explorer-table modern-table"><thead><tr><th>BLOCK NUMBER</th><th>CYLINDER NUMBER</th></tr></thead><tbody id="file-mapping-table"><tr><td colspan="2" class="table-loading-cell">Select a file to view mapping.</td></tr></tbody></table></div></div>
+            <div class="details-visual-block"><div class="subsection-heading"><div><span class="panel-kicker">DISK MAP</span><h3>Disk Cylinder Visualization</h3></div></div><div class="disk-map-legend"><span><i class="legend-selected"></i> Selected file blocks</span><span><i class="legend-other"></i> Free / other blocks</span></div><div id="cylinder-visualization" class="cylinder-visualization"></div></div>
+        </div>
+    </section>
+
+    <section class="ui-panel allocation-workbench allocation-simulator">
+        <div class="ui-panel-heading allocation-heading">
+            <div class="panel-heading-main"><div class="panel-heading-icon">▦</div><div><span class="panel-kicker">INTERACTIVE OS CONCEPT</span><h2>File Allocation Simulator</h2><p>Preview how a file is placed into virtual disk blocks before saving the allocation.</p></div></div>
+            <span class="simulator-status-pill"><i class="table-live-dot"></i> Simulation mode</span>
+        </div>
+
+        <div class="allocation-form modern-allocation-form">
+            <div class="form-group"><label for="simFileName">File Name</label><input type="text" id="simFileName" placeholder="example.txt" autocomplete="off"></div>
+            <div class="form-group"><label for="simFileSize">File Size (Blocks)</label><input type="number" id="simFileSize" min="1" max="200" value="3"></div>
+            <div class="form-group"><label for="simAllocationType">Allocation Method</label><select id="simAllocationType"><option value="contiguous">Contiguous Allocation</option><option value="linked">Linked Allocation</option><option value="indexed">Indexed Allocation</option></select></div>
+            <button type="button" class="btn btn-primary" id="generateSimulationBtn">Generate Preview <span class="button-arrow">→</span></button>
+        </div>
+
+        <div class="simulation-stats modern-simulation-stats">
+            <div class="sim-stat stat-total"><span>Total Blocks</span><strong id="simTotalBlocks">200</strong></div>
+            <div class="sim-stat stat-free"><span>Free Blocks</span><strong id="simFreeBlocks">200</strong></div>
+            <div class="sim-stat stat-allocated"><span>Allocated Blocks</span><strong id="simUsedBlocks">0</strong></div>
+            <div class="sim-stat stat-step"><span>Current Step</span><strong id="simCurrentStep">0/0</strong></div>
+        </div>
+
+        <div class="simulation-disk modern-simulation-disk">
+            <div class="simulation-title"><div><span class="panel-kicker">BLOCK MAP</span><h3>Virtual Disk Layout</h3><p>200 blocks · 10 blocks per row</p></div></div>
+            <div class="disk-legend modern-disk-legend"><span><i class="legend-free"></i> Free</span><span><i class="legend-contiguous"></i> Contiguous</span><span><i class="legend-linked"></i> Linked</span><span><i class="legend-indexed"></i> Indexed data</span><span><i class="legend-index"></i> Index block</span></div>
+            <div id="simulationDiskGrid" class="simulation-disk-grid"><p class="empty-message">Loading disk state...</p></div>
+        </div>
+
+        <div class="allocation-structure-panel modern-structure-panel" id="allocationStructurePanel">
+            <div class="subsection-heading"><div><span class="panel-kicker">ALLOCATION DETAILS</span><h3>How the file is organized</h3></div></div>
+            <p id="allocationStructureMessage">Generate a simulation to view its allocation structure.</p>
+            <div id="linkedStructure" class="structure-section" hidden><h4>Linked Allocation · Pointer Chain</h4><div id="linkedChain" class="linked-chain"></div><p id="linkedChainDescription"></p></div>
+            <div id="indexedStructure" class="structure-section" hidden><h4>Indexed Allocation · Index Table</h4><p id="indexBlockDescription"></p><div class="table-wrapper modern-table-wrapper"><table class="explorer-table modern-table"><thead><tr><th>INDEX POSITION</th><th>DATA BLOCK</th></tr></thead><tbody id="indexTableBody"></tbody></table></div></div>
+            <div id="contiguousStructure" class="structure-section" hidden><h4>Contiguous Allocation · Sequential Blocks</h4><p id="contiguousDescription"></p><div id="contiguousBlockList" class="contiguous-block-list"></div></div>
+        </div>
+
+        <div class="simulation-explanation modern-simulation-explanation"><div class="explanation-icon">i</div><div><span class="panel-kicker">STEP EXPLANATION</span><h3 id="simulationStepTitle">Waiting for simulation...</h3><p id="simulationStepDescription">Enter file information and generate a simulation.</p><div id="simulationBlockInfo"></div></div></div>
+
+        <div class="simulation-controls modern-simulation-controls">
+            <button type="button" class="btn btn-secondary" id="startSimulationBtn" disabled>Start</button>
+            <button type="button" class="btn btn-secondary" id="autoSimulationBtn" disabled>Auto Play</button>
+            <button type="button" class="btn btn-secondary" id="pauseSimulationBtn" disabled>Pause</button>
+            <button type="button" class="btn btn-secondary" id="resetSimulationBtn" disabled>Reset</button>
+            <button type="button" class="btn btn-primary" id="confirmAllocationBtn" disabled>Confirm &amp; Save</button>
+        </div>
+        <p id="simulationMessage" class="simulation-message module-message" aria-live="polite"></p>
+    </section>
+</div>
+<script src="{{ url_for('static', filename='js/filesystem.js', v='20261206-final2') }}"></script>
+{% endblock %}

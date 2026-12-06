@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Overview | CampusOS{% endblock %}
+{% block page_heading %}Overview{% endblock %}
+{% block breadcrumb %}OVERVIEW{% endblock %}
+{% block content %}
+<div class="dashboard-page" id="dashboardPage">
+    <section class="dashboard-hero">
+        <div class="dashboard-hero-copy">
+            <span class="eyebrow">OPERATING SYSTEMS · INTERACTIVE LEARNING</span>
+            <h1>See how storage works.<br><span>Explore it, step by step.</span></h1>
+            <p>Manage virtual academic files, understand disk allocation, and watch I/O requests move through operating-system algorithms.</p>
+            <div class="dashboard-hero-actions">
+                <a class="action-primary" href="{{ url_for('filesystem') }}">Open file system <span>→</span></a>
+                <a class="action-secondary" href="{{ url_for('scheduling') }}">Run disk scheduling</a>
+            </div>
+        </div>
+        <div class="dashboard-hero-visual" aria-hidden="true">
+            <div class="hero-orbit orbit-a"></div><div class="hero-orbit orbit-b"></div>
+            <div class="hero-storage-core"><span>VIRTUAL</span><strong>DISK</strong><small>200 BLOCKS</small></div>
+            <i class="hero-node node-a"></i><i class="hero-node node-b"></i><i class="hero-node node-c"></i>
+        </div>
+    </section>
+
+    <div class="dashboard-section-heading">
+        <div><span class="eyebrow">LIVE OVERVIEW</span><h2>Your system at a glance</h2><p>These figures are read from the current CampusOS database.</p></div>
+        <div class="dashboard-refresh"><span class="refresh-dot"></span><span id="dashboardUpdated">Just loaded</span><button type="button" id="refreshDashboard" title="Refresh dashboard">↻</button></div>
+    </div>
+
+    <section class="dashboard-metrics" aria-live="polite">
+        <article class="metric-card"><div class="metric-icon icon-students">♙</div><div class="metric-label">STUDENTS</div><strong data-stat="students">{{ dashboard_stats.students }}</strong><small>Registered student profiles</small></article>
+        <article class="metric-card"><div class="metric-icon icon-files">▣</div><div class="metric-label">VIRTUAL FILES</div><strong data-stat="files">{{ dashboard_stats.files }}</strong><small>Files stored in workspaces</small></article>
+        <article class="metric-card"><div class="metric-icon icon-blocks">▦</div><div class="metric-label">BLOCKS IN USE</div><strong><span data-stat="used_blocks">{{ dashboard_stats.used_blocks }}</span><em> / <span data-stat="total_blocks">{{ dashboard_stats.total_blocks }}</span></em></strong><small>Allocated virtual disk blocks</small></article>
+        <article class="metric-card"><div class="metric-icon icon-io">⇄</div><div class="metric-label">PENDING I/O</div><strong data-stat="pending_io">{{ dashboard_stats.pending_io }}</strong><small>Requests waiting for service</small></article>
+    </section>
+
+    <section class="dashboard-main-grid">
+        <article class="dashboard-card disk-health-card">
+            <div class="card-heading"><div><span class="eyebrow">VIRTUAL STORAGE</span><h3>Disk health</h3></div><a href="{{ url_for('visualization') }}">View disk <span>→</span></a></div>
+            <div class="disk-health-summary"><div><strong data-stat="utilization_percent">{{ dashboard_stats.utilization_percent }}</strong><span>%</span><p>Disk utilization</p></div><div class="disk-capacity"><span><b data-stat="used_blocks">{{ dashboard_stats.used_blocks }}</b> used</span><span><b data-stat="free_blocks">{{ dashboard_stats.free_blocks }}</b> free</span></div></div>
+            <div class="disk-progress"><span id="diskUtilizationBar" style="width: {{ dashboard_stats.utilization_percent }}%"></span></div>
+            <div class="disk-health-foot"><span><i class="legend-used"></i> Allocated blocks</span><span><i class="legend-free"></i> Free blocks</span></div>
+            <div class="disk-insights"><div><small>External fragmentation</small><strong><span data-stat="fragmentation_percent">{{ dashboard_stats.fragmentation_percent }}</span>%</strong></div><div><small>Largest free region</small><strong><span data-stat="largest_free_region">{{ dashboard_stats.largest_free_region }}</span> blocks</strong></div><div><small>Folders</small><strong data-stat="folders">{{ dashboard_stats.folders }}</strong></div></div>
+        </article>
+        <article class="dashboard-card activity-card">
+            <div class="card-heading"><div><span class="eyebrow">RECENT ACTIVITY</span><h3>Disk scheduling runs</h3></div><a href="{{ url_for('analytics') }}">History <span>→</span></a></div>
+            <div id="dashboardRecentRuns" class="recent-runs">
+                {% if dashboard_stats.recent_simulations %}
+                    {% for run in dashboard_stats.recent_simulations %}
+                    <div class="recent-run"><span class="run-mark">↗</span><div><strong>{{ run.algorithm|upper }}</strong><small>{{ run.created_at }}</small></div><b>{{ run.total_head_movement if run.total_head_movement is not none else '—' }} <small>tracks</small></b></div>
+                    {% endfor %}
+                {% else %}<div class="dashboard-empty"><span>◷</span><strong>No simulations yet</strong><p>Your recent disk scheduling runs will appear here.</p></div>{% endif %}
+            </div>
+        </article>
+    </section>
+
+    <div class="dashboard-section-heading modules-heading"><div><span class="eyebrow">PROJECT WORKSPACE</span><h2>Choose a module</h2><p>Each module focuses on one part of the storage-management workflow.</p></div></div>
+    <section class="module-grid">
+        <a class="module-card" href="{{ url_for('students') }}"><span class="module-icon">♙</span><div><h3>Students & courses</h3><p>Create student profiles, manage courses and enrollments.</p></div><span class="module-arrow">→</span></a>
+        <a class="module-card" href="{{ url_for('filesystem') }}"><span class="module-icon">▣</span><div><h3>Virtual file system</h3><p>Create files and explore their allocated disk blocks.</p></div><span class="module-arrow">→</span></a>
+        <a class="module-card" href="{{ url_for('scheduling') }}"><span class="module-icon">⇄</span><div><h3>Disk scheduling</h3><p>Compare FCFS, SSTF, SCAN, C-SCAN and LOOK.</p></div><span class="module-arrow">→</span></a>
+        <a class="module-card" href="{{ url_for('visualization') }}"><span class="module-icon">▦</span><div><h3>Disk visualization</h3><p>Inspect block mapping, fragmentation and compaction.</p></div><span class="module-arrow">→</span></a>
+        <a class="module-card" href="{{ url_for('cache') }}"><span class="module-icon">◫</span><div><h3>LRU buffer cache</h3><p>Step through cache hits, misses and block replacement.</p></div><span class="module-arrow">→</span></a>
+        <a class="module-card" href="{{ url_for('analytics') }}"><span class="module-icon">▥</span><div><h3>Storage analytics</h3><p>Review storage health and saved simulation results.</p></div><span class="module-arrow">→</span></a>
+    </section>
+    <p class="dashboard-footnote">CampusOS is a virtual learning simulator. Disk timing values are estimates, not measurements from physical hardware.</p>
+</div>
+<script src="{{ url_for('static', filename='js/dashboard.js', v='20261206-ui3') }}"></script>
+{% endblock %}

@@ -1,0 +1,141 @@
+/* CampusOS final visual consistency pass — loaded after every page stylesheet. */
+:root {
+  --app-accent: #2563eb;
+  --app-accent-light: #60a5fa;
+  --app-accent-dark: #1d4ed8;
+  --app-purple: #2563eb;
+  --app-purple-light: #60a5fa;
+  --app-purple-dark: #1d4ed8;
+  --schedule-purple: #60a5fa;
+  --ui-accent: #3b82f6;
+  --ui-accent-strong: #2563eb;
+}
+
+/* All primary actions use the same deep-blue treatment. */
+button.btn, a.btn, .module-page .btn,
+.btn:not(.btn-secondary):not(.btn-danger),
+#runComparison, #playLearning, .action-button {
+  color: #fff !important;
+  background: linear-gradient(135deg, #347fe0, #225fc1) !important;
+  border: 1px solid rgba(147,197,253,.42) !important;
+  box-shadow: 0 5px 14px rgba(37,99,235,.18) !important;
+}
+button.btn:hover:not(:disabled), a.btn:hover, .module-page .btn:hover:not(:disabled),
+#runComparison:hover, #playLearning:hover, .action-button:hover {
+  background: linear-gradient(135deg, #4b91ee, #2563eb) !important;
+  border-color: #93c5fd !important;
+  box-shadow: 0 7px 18px rgba(37,99,235,.24) !important;
+}
+button.btn.btn-secondary, .module-page .btn.btn-secondary, .btn-secondary {
+  color: #dbeafe !important;
+  background: #172c47 !important;
+  border: 1px solid #355273 !important;
+  box-shadow: none !important;
+}
+button.btn.btn-secondary:hover:not(:disabled), .module-page .btn.btn-secondary:hover:not(:disabled), .btn-secondary:hover:not(:disabled) {
+  background: #1d3a60 !important;
+  border-color: #6095d0 !important;
+}
+.btn-danger, button.btn-danger { background: #7f2938 !important; border-color: #a64b5a !important; }
+
+/* Allocation summary cards: distinct meanings, no purple. */
+.modern-simulation-stats .sim-stat { border-top: 2px solid #3b82f6 !important; background: #11243b !important; }
+.modern-simulation-stats .stat-total { border-top-color: #64748b !important; }
+.modern-simulation-stats .stat-total strong { color: #cbd5e1 !important; }
+.modern-simulation-stats .stat-free { border-top-color: #0891b2 !important; }
+.modern-simulation-stats .stat-free strong { color: #67e8f9 !important; }
+.modern-simulation-stats .stat-allocated { border-top-color: #2563eb !important; }
+.modern-simulation-stats .stat-allocated strong { color: #93c5fd !important; }
+.modern-simulation-stats .stat-step { border-top-color: #d97706 !important; }
+.modern-simulation-stats .stat-step strong { color: #fbbf24 !important; }
+
+/* Five allocation states have five readable, semantic disk-map colours. */
+.modern-disk-legend .legend-free, .disk-legend .legend-free { background: #475569 !important; }
+.modern-disk-legend .legend-contiguous, .disk-legend .legend-contiguous { background: #2563eb !important; }
+.modern-disk-legend .legend-linked, .disk-legend .legend-linked { background: #0891b2 !important; }
+.modern-disk-legend .legend-indexed, .disk-legend .legend-indexed { background: #d97706 !important; }
+.modern-disk-legend .legend-index, .disk-legend .legend-index { background: #e11d48 !important; }
+.disk-block { border-color: #526782 !important; }
+.disk-block.method-contiguous { background: #2563eb !important; border-color: #60a5fa !important; color: #fff !important; box-shadow: 0 0 8px rgba(37,99,235,.2) !important; }
+.disk-block.method-linked { background: #0e7490 !important; border-color: #22d3ee !important; color: #fff !important; box-shadow: 0 0 8px rgba(8,145,178,.18) !important; }
+.disk-block.method-indexed { background: #b45309 !important; border-color: #f59e0b !important; color: #fff !important; box-shadow: 0 0 8px rgba(217,119,6,.18) !important; }
+.disk-block.index-block { background: #be123c !important; border: 2px solid #fb7185 !important; color: #fff !important; }
+.disk-block.current-step { outline: 3px solid #dbeafe !important; outline-offset: 2px; }
+.linked-node { background: linear-gradient(135deg,#0e7490,#0891b2) !important; box-shadow: 0 4px 12px rgba(8,145,178,.18) !important; }
+.linked-arrow { color: #67e8f9 !important; }
+.contiguous-block { background: linear-gradient(135deg,#1d4ed8,#3b82f6) !important; }
+.allocation-structure-panel { border-left-color: #2563eb !important; }
+.allocation-structure-panel table th { background: #1d4ed8 !important; }
+
+/* Fragmentation map: distinguish each file owner, while keeping the app chrome blue. */
+.frag-block.file-a { background:#1e40af !important; border-color:#60a5fa !important; }
+.frag-block.file-b { background:#0e7490 !important; border-color:#22d3ee !important; }
+.frag-block.file-c { background:#0f766e !important; border-color:#2dd4bf !important; }
+.frag-block.file-d { background:#92400e !important; border-color:#fbbf24 !important; }
+.frag-block.file-e { background:#9f1239 !important; border-color:#fb7185 !important; }
+.frag-block.file-f { background:#1d4ed8 !important; border-color:#93c5fd !important; }
+.frag-block.file-g { background:#075985 !important; border-color:#38bdf8 !important; }
+.frag-block.file-h { background:#166534 !important; border-color:#4ade80 !important; }
+.frag-block.file-i { background:#334155 !important; border-color:#94a3b8 !important; }
+.frag-block.file-j { background:#78350f !important; border-color:#f59e0b !important; }
+.frag-block.file-x { background:#155e75 !important; border-color:#67e8f9 !important; }
+.frag-block.file-y { background:#365314 !important; border-color:#a3e635 !important; }
+.frag-block.file-z { background:#7f1d1d !important; border-color:#f87171 !important; }
+.frag-block.file-new { background:#1e3a8a !important; border-color:#bfdbfe !important; }
+.frag-block.index-block { background:#be123c !important; border:2px solid #fb7185 !important; }
+.frag-block.moved { background:#2563eb !important; border:2px solid #dbeafe !important; box-shadow:0 0 0 3px rgba(59,130,246,.22),0 0 16px rgba(59,130,246,.22) !important; }
+
+/* LRU: access result and miss classes each get a distinct semantic colour. */
+.cache-btn-primary { background: linear-gradient(135deg,#347fe0,#225fc1) !important; border-color:#6095d0 !important; }
+.cache-btn-primary:hover:not(:disabled) { background:#2563eb !important; border-color:#93c5fd !important; }
+.cache-progress-track #cacheProgressBar { background:linear-gradient(90deg,#2563eb,#60a5fa) !important; }
+.cache-timeline-item.timeline-hit { border-color:rgba(34,197,94,.45) !important; }
+.cache-timeline-item.timeline-hit span { color:#4ade80 !important; }
+.cache-timeline-item.timeline-miss { border-color:rgba(239,68,68,.45) !important; }
+.cache-timeline-item.timeline-miss span { color:#f87171 !important; }
+.cache-timeline-item.active { outline:2px solid #60a5fa !important; background:#1a3558 !important; }
+.cache-event-icon.hit { background:#14532d !important; color:#86efac !important; }
+.cache-event-icon.miss { background:#7f1d1d !important; color:#fca5a5 !important; }
+.cache-result-badge.hit,.trace-pill.hit { background:#14532d !important; color:#86efac !important; border:1px solid #22c55e !important; }
+.cache-result-badge.miss,.trace-pill.miss { background:#7f1d1d !important; color:#fca5a5 !important; border:1px solid #ef4444 !important; }
+.cache-frame.is-current { border-color:#60a5fa !important; background:linear-gradient(150deg,#1b4778,#15304e) !important; box-shadow:0 0 0 2px rgba(59,130,246,.16) !important; }
+.cache-frame.is-lru:not(.is-current) { border-color:#d97706 !important; }
+.cache-frame.is-mru:not(.is-current) { border-color:#0891b2 !important; }
+.pointer-lru,.legend-lru { background:#f59e0b !important; }
+.pointer-mru,.legend-mru { background:#06b6d4 !important; }
+.cache-performance-row:nth-child(1) strong { color:#4ade80 !important; }
+.cache-performance-row:nth-child(2) strong { color:#f87171 !important; }
+.cache-performance-row:nth-child(3) strong { color:#fbbf24 !important; }
+.cache-performance-row:nth-child(4) strong { color:#38bdf8 !important; }
+.cache-performance-track i.hit { background:#22c55e !important; }
+.cache-performance-track i.miss { background:#ef4444 !important; }
+.cache-performance-track i.compulsory { background:#f59e0b !important; }
+.cache-performance-track i.capacity { background:#06b6d4 !important; }
+.cache-saved-read-callout { border-color:#1d6b4a !important; background:#102d25 !important; }
+.saved-read-icon { background:#14532d !important; color:#86efac !important; }
+.cache-saved-read-callout strong { color:#86efac !important; }
+.cache-explanation-side>strong { color:#38bdf8 !important; }
+.cache-trace-table tbody tr.selected { background:#183454 !important; box-shadow:inset 3px 0 #3b82f6 !important; }
+.cache-message.success { color:#4ade80 !important; }
+.cache-message.error,.cache-error-text { color:#fca5a5 !important; }
+.cache-message.info { color:#93c5fd !important; }
+
+/* Remove remaining legacy purple styling from older simulator panels. */
+.stat-card h2,.sim-stat strong,#learningAlgorithm,#learningExplanation strong,.timeline-node-type { color:#93c5fd !important; }
+.section-card:hover,.stat-card:hover,.folder-card:hover { border-color:#4b79b7 !important; box-shadow:0 10px 25px rgba(37,99,235,.14) !important; }
+#learningProgressBar { background:linear-gradient(90deg,#2563eb,#60a5fa) !important; }
+.timeline-node.active .timeline-node-circle { background:#2563eb !important; border-color:#bfdbfe !important; box-shadow:0 0 0 6px rgba(59,130,246,.16),0 0 22px rgba(59,130,246,.34) !important; }
+#learningExplanation { border-left-color:#3b82f6 !important; }
+.learning-note { background:#142b47 !important; border-color:#34577f !important; }
+#comparisonMode input:focus,#comparisonMode select:focus { border-color:#60a5fa !important; outline-color:rgba(96,165,250,.2) !important; }
+#comparisonResults { border-color:#34577f !important; }
+#comparisonResults .comparison-winner { border-color:#3b82f6 !important; background:rgba(37,99,235,.12) !important; }
+#comparisonResults .comparison-winner h3 { color:#93c5fd !important; }
+
+/* Keep the sidebar active state as a rounded pill, not a side stripe. */
+.navigation a.active { border-left:1px solid rgba(96,165,250,.36) !important; border-radius:999px !important; }
+.navigation a.active::before,.navigation a.active::after { display:none !important; content:none !important; }
+
+@media(prefers-reduced-motion:reduce) {
+  .disk-block,.frag-block,.cache-frame,.cache-timeline-item,.btn { animation:none !important; transition:none !important; }
+}

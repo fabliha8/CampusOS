@@ -1,0 +1,464 @@
+{% extends "base.html" %}
+{% block title %}Disk Visualization | CampusOS{% endblock %}
+{% block page_heading %}Disk Visualization{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/visualization.css', v='20261206-final2') }}">{% endblock %}
+{% block content %}
+<div class="disk-studio" id="diskStudio">
+    <header class="disk-studio-heading">
+        <div>
+            <span class="studio-eyebrow">STORAGE MANAGEMENT</span>
+            <h1>Disk &amp; Fragmentation Studio</h1>
+            <p>See how files occupy the virtual disk, how free space breaks apart, and how compaction brings it together.</p>
+        </div>
+        <div class="studio-status"><span class="studio-status-dot"></span><span>Virtual disk workspace</span></div>
+    </header>
+
+    <nav class="disk-view-tabs" role="tablist" aria-label="Disk view">
+        <button type="button" class="disk-view-tab active" data-disk-tab="scenario" role="tab" aria-selected="true"> <span>01</span> Scenario simulator</button>
+        <button type="button" class="disk-view-tab" data-disk-tab="saved" role="tab" aria-selected="false"><span>02</span> Saved virtual disk</button>
+    </nav>
+
+    <section class="disk-view-panel" data-disk-panel="scenario" role="tabpanel">
+        <div class="scenario-toolbar">
+            <div class="scenario-selects">
+                <label class="studio-field"><span>Scenario</span>
+                    <select id="fragScenario">
+                        <option value="external">External fragmentation</option>
+                        <option value="severe">Severe fragmentation</option>
+                        <option value="healthy">Healthy disk</option>
+                    </select>
+                </label>
+                <label class="studio-field request-field"><span>New file request</span>
+                    <div class="number-input-wrap"><input id="fragRequestSize" type="number" min="1" max="40" value="12"><small>blocks</small></div>
+                </label>
+            </div>
+            <button type="button" class="studio-button secondary" id="fragReset">↺ Reset scenario</button>
+        </div>
+
+        <div class="scenario-layout">
+            <main class="scenario-main">
+                <section class="story-panel" aria-live="polite">
+                    <div class="story-topline"><span class="story-indicator"></span><span id="fragStepLabel">Step 1 of 4</span><span class="story-divider">/</span><span>SIMULATION STORY</span></div>
+                    <h2 id="fragStoryTitle">Start with an empty disk</h2>
+                    <p id="fragStoryText">Every block is free. There are no files yet.</p>
+                </section>
+
+                <div class="disk-stats" id="fragMetrics" aria-live="polite"></div>
+
+                <section class="disk-map-panel">
+                    <div class="disk-map-heading">
+                        <div><span class="panel-kicker">VIRTUAL STORAGE</span><h2>Disk block map</h2></div>
+                        <span class="disk-capacity-label">40 BLOCKS</span>
+                    </div>
+                    <div class="disk-utilization-row"><span id="fragUtilizationText">0% used</span><span id="fragFreeRegionCount">1 free region</span></div>
+                    <div class="disk-utilization-track"><span id="fragUtilizationFill" style="width:0%"></span></div>
+                    <div id="fragDiskGrid" class="frag-disk-grid" aria-label="Scenario disk block map"></div>
+                    <div class="disk-map-legend">
+                        <span><i class="legend-square free"></i>Free</span>
+                        <span><i class="legend-square allocated"></i>Allocated file</span>
+                        <span><i class="legend-square moved"></i>Moved block</span>
+                    </div>
+                </section>
+
+                <section class="free-space-panel">
+                    <div class="free-space-heading"><div><span class="panel-kicker">SPACE DISTRIBUTION</span><h3>Free-space regions</h3></div><span class="small-note">Contiguous gaps on disk</span></div>
+                    <div id="fragRegions" class="frag-region-list"></div>
+                </section>
+
+                <div class="scenario-actions">
+                    <div class="playback-actions">
+                        <button type="button" class="studio-button secondary" id="fragPrev">← Previous</button>
+                        <button type="button" class="studio-button primary" id="fragPlay">▶ Play story</button>
+                        <button type="button" class="studio-button secondary" id="fragNext">Next →</button>
+                    </div>
+                    <div class="disk-operation-actions">
+                        <button type="button" class="studio-button secondary" id="fragTryAllocation">Test allocation</button>
+                        <button type="button" class="studio-button primary" id="fragRunDefrag">Defragment scenario</button>
+                    </div>
+                </div>
+                <div id="fragAllocationResult" class="frag-result" aria-live="polite"></div>
+                <div id="fragMoveDetails" class="frag-moves" hidden></div>
+            </main>
+
+            <aside class="scenario-aside">
+                <section class="aside-card">
+                    <span class="panel-kicker">WHAT TO NOTICE</span>
+                    <h3>Why can allocation fail?</h3>
+                    <p>Contiguous allocation needs one uninterrupted run of free blocks. Several small gaps cannot be combined into one file location.</p>
+                    <div class="aside-equation"><strong>Total free space</strong><span>≠</span><strong>Largest free region</strong></div>
+                </section>
+                <section class="aside-card">
+                    <span class="panel-kicker">ALLOCATION METHODS</span>
+                    <div class="method-note"><b>Contiguous</b><p>Needs adjacent blocks in one region.</p></div>
+                    <div class="method-note"><b>Linked</b><p>Can connect blocks from different regions using pointers.</p></div>
+                    <div class="method-note"><b>Indexed</b><p>Uses an index block to locate scattered data blocks.</p></div>
+                </section>
+                <section class="aside-card compact-note">
+                    <span class="panel-kicker">SIMULATION SCOPE</span>
+                    <p>This scenario is a safe learning model. It does not change the files stored in your database.</p>
+                </section>
+            </aside>
+        </div>
+    </section>
+
+    <section class="disk-view-panel" data-disk-panel="saved" role="tabpanel" hidden>
+        <div class="saved-disk-heading">
+            <div><span class="studio-eyebrow">DATABASE CONNECTED VIEW</span><h2>Your saved virtual disk</h2><p>This view reads the actual blocks allocated to your saved student files.</p></div>
+            <button type="button" class="studio-button secondary" id="liveRefresh">↻ Refresh disk</button>
+        </div>
+        <div class="disk-stats live-stats" id="liveFragMetrics"></div>
+        <section class="disk-map-panel saved-map-panel">
+            <div class="disk-map-heading"><div><span class="panel-kicker">LIVE STORAGE MAP</span><h2>Allocated and free blocks</h2></div><span class="disk-capacity-label" id="liveDiskCaption">Loading saved disk…</span></div>
+            <div class="disk-utilization-row"><span id="liveUtilizationText">—</span><span>Saved database layout</span></div>
+            <div class="disk-utilization-track"><span id="liveUtilizationFill" style="width:0%"></span></div>
+            <div id="liveDiskGrid" class="frag-disk-grid live" aria-label="Saved virtual disk blocks"></div>
+            <div class="disk-map-legend"><span><i class="legend-square free"></i>Free</span><span><i class="legend-square allocated"></i>Allocated file</span><span><i class="legend-square index"></i>Index block</span></div>
+        </section>
+        <section class="saved-disk-controls">
+            <div class="saved-request-copy"><span class="panel-kicker">ALLOCATION CHECK</span><h3>Can a new file fit?</h3><p>Enter the number of consecutive blocks requested and check the current saved layout.</p></div>
+            <label class="studio-field"><span>Requested size</span><div class="number-input-wrap"><input id="liveRequestSize" type="number" min="1" max="200" value="8"><small>blocks</small></div></label>
+            <button type="button" class="studio-button primary" id="liveDefrag">Defragment saved disk</button>
+        </section>
+        <div id="liveFragRegions" class="frag-region-list live-regions"></div>
+        <div id="liveFragResult" class="frag-result" aria-live="polite"></div>
+        <div id="liveMoveDetails" class="frag-moves" hidden></div>
+        <p class="saved-warning"><strong>Note:</strong> Defragmenting this view updates saved file block mappings in the database. Confirm before applying it.</p>
+    </section>
+
+    <details class="mapping-disclosure">
+        <summary><span class="mapping-disclosure-icon">↗</span><span><strong>Block-to-cylinder mapping</strong><small>Optional tool · Convert block numbers into disk cylinder numbers</small></span><b class="disclosure-chevron">⌄</b></summary>
+        <div class="mapping-tool-body">
+            <form id="mappingForm" class="mapping-form">
+                <label class="studio-field"><span>Disk block numbers</span><input type="text" id="blockNumbers" placeholder="Example: 5, 10, 25, 57, 99" value="5, 10, 25, 57, 99, 150, 199" required></label>
+                <label class="studio-field"><span>Blocks per cylinder</span><input type="number" id="blocksPerCylinder" value="10" min="1" required></label>
+                <button type="submit" id="mappingButton" class="studio-button primary">Map cylinders</button>
+            </form>
+            <div id="mappingMessage" class="mapping-message" role="status"></div>
+            <div id="mappingResults" class="mapping-results" style="display:none">
+                <div class="disk-stats mapping-summary">
+                    <article class="disk-stat"><span>Total blocks</span><strong id="totalBlocks">0</strong></article>
+                    <article class="disk-stat"><span>Total cylinders</span><strong id="totalCylinders">0</strong></article>
+                    <article class="disk-stat"><span>Used cylinders</span><strong id="uniqueCylinderCount">0</strong></article>
+                </div>
+                <div class="mapping-result-grid"><div><h3>Block mapping table</h3><div class="mapping-table-wrap"><table class="mapping-table"><thead><tr><th>Disk block</th><th>Cylinder</th></tr></thead><tbody id="mappingTableBody"></tbody></table></div></div><div><h3>Used cylinders</h3><div id="cylinderList" class="cylinder-list"></div></div></div>
+            </div>
+        </div>
+    </details>
+</div>
+
+<script>
+(() => {
+    const CAPACITY = 40;
+    const palette = {'A':'file-a','B':'file-b','C':'file-c','D':'file-d','E':'file-e','F':'file-f','G':'file-g','H':'file-h','I':'file-i','J':'file-j','X':'file-x','Y':'file-y','Z':'file-z','NEW':'file-new'};
+    const rangeFiles = (items) => items.map(([name,start,size]) => ({name,start,size}));
+    const scenarios = {
+        external: {
+            request: 12,
+            steps: [
+                {title:'1. Begin with an empty disk',text:'All 40 blocks are free. The disk has one continuous free region, so any file up to 40 blocks can fit using contiguous allocation.',files:[]},
+                {title:'2. Create five files',text:'Files A, B, C, D and E each receive 6 consecutive blocks. The disk is initially tidy: occupied blocks sit next to one another and the remaining 10 blocks form one free region.',files:rangeFiles([['A',0,6],['B',6,6],['C',12,6],['D',18,6],['E',24,6]])},
+                {title:'3. Delete files B and D',text:'Deleting B releases blocks 6–11; deleting D releases blocks 18–23. The disk now has three separate free regions. Total free space is 22 blocks, but the largest single region is only 10 blocks.',files:rangeFiles([['A',0,6],['C',12,6],['E',24,6]])},
+                {title:'4. Reuse part of the gaps',text:'Two smaller files, X and Y, reuse 4 blocks from the two deleted-file gaps. The remaining free regions are 2, 2 and 10 blocks. A 12-block file cannot be placed contiguously even though 14 free blocks exist in total.',files:rangeFiles([['A',0,6],['X',6,4],['C',12,6],['Y',18,4],['E',24,6]])}
+            ]
+        },
+        severe: {
+            request: 8,
+            steps: [
+                {title:'1. Begin with an empty disk',text:'All 40 blocks are free. There is no fragmentation.',files:[]},
+                {title:'2. Fill the disk with ten small files',text:'Ten files A–J are created, each using 4 consecutive blocks. At this point there is no free space.',files:rangeFiles([['A',0,4],['B',4,4],['C',8,4],['D',12,4],['E',16,4],['F',20,4],['G',24,4],['H',28,4],['I',32,4],['J',36,4]])},
+                {title:'3. Delete alternating files',text:'Files B, D, F and H are deleted. This creates four separate holes of 4 blocks each. The disk has 16 free blocks in total, but no single region is larger than 4 blocks.',files:rangeFiles([['A',0,4],['C',8,4],['E',16,4],['G',24,4],['I',32,4],['J',36,4]])}
+            ]
+        },
+        healthy: {
+            request: 12,
+            steps: [
+                {title:'1. Begin with an empty disk',text:'All 40 blocks are free and form one continuous region.',files:[]},
+                {title:'2. Create five files',text:'Files A–E use 6 blocks each. The used portion is packed together and the last 10 blocks remain free.',files:rangeFiles([['A',0,6],['B',6,6],['C',12,6],['D',18,6],['E',24,6]])},
+                {title:'3. Delete the last file',text:'Deleting E joins its 6 released blocks with the 10 free blocks at the end. The disk now has one continuous free region of 16 blocks. A 12-block contiguous file can fit.',files:rangeFiles([['A',0,6],['B',6,6],['C',12,6],['D',18,6]])}
+            ]
+        }
+    };
+
+    let scenarioKey = 'external';
+    let stepIndex = 0;
+    let overrideState = null;
+    let currentFiles = [];
+    let movedDestinations = new Set();
+    let playTimer = null;
+
+    const $ = (id) => document.getElementById(id);
+    const cloneFiles = (files) => files.map(file => ({...file}));
+    const activeScenario = () => scenarios[scenarioKey];
+    const requestSize = () => Math.max(1, Math.min(CAPACITY, Number($('fragRequestSize').value) || 1));
+
+    function diskFromFiles(files, capacity=CAPACITY) {
+        const blocks = Array.from({length:capacity}, (_, number) => ({number, owner:null}));
+        files.forEach(file => {
+            for (let number=file.start; number<file.start+file.size; number++) {
+                if (number >= 0 && number < capacity) blocks[number].owner = file.name;
+            }
+        });
+        return blocks;
+    }
+
+    function freeRuns(blocks) {
+        const runs=[]; let start=null;
+        blocks.forEach((block,index) => {
+            if (!block.owner && start===null) start=index;
+            if (block.owner && start!==null) { runs.push({start,end:index-1,size:index-start}); start=null; }
+        });
+        if (start!==null) runs.push({start,end:blocks.length-1,size:blocks.length-start});
+        return runs;
+    }
+
+    function metrics(files) {
+        const blocks=diskFromFiles(files); const runs=freeRuns(blocks);
+        const free=blocks.filter(block=>!block.owner).length;
+        const largest=Math.max(0,...runs.map(run=>run.size));
+        return {blocks,runs,used:CAPACITY-free,free,largest,regions:runs.length,fragmentation:free?Math.round((1-largest/free)*10000)/100:0,utilization:Math.round((CAPACITY-free)/CAPACITY*10000)/100};
+    }
+
+    function renderDisk(files, moved=new Set(), target='fragDiskGrid', capacity=CAPACITY) {
+        const blocks=diskFromFiles(files,capacity);
+        $(target).innerHTML=blocks.map(block=>{
+            const owner=block.owner; const klass=owner?(palette[owner]||'file-f'):'free';
+            const isMoved=moved.has(block.number);
+            return `<div class="frag-block ${klass} ${isMoved?'moved':''}" style="--block-index:${block.number%24}" title="Block ${block.number}: ${owner?'File '+owner:'Free'}"><span class="number">${block.number}</span><span class="owner">${owner||'FREE'}</span></div>`;
+        }).join('');
+    }
+
+    function renderRegions(runs,target='fragRegions') {
+        $(target).innerHTML=runs.length ? runs.map(run=>`<span class="frag-region">Blocks ${run.start}–${run.end} · ${run.size} free</span>`).join('') : '<span class="frag-region">No free blocks</span>';
+    }
+
+    function renderScenario(title,text,files,stepLabel,moved=new Set()) {
+        currentFiles=cloneFiles(files); movedDestinations=moved;
+        const m=metrics(currentFiles); const req=requestSize();
+        $('fragStoryTitle').textContent=title;
+        $('fragStoryText').textContent=text;
+        $('fragStepLabel').textContent=stepLabel;
+        $('fragMetrics').innerHTML=[
+            ['Allocated',`${m.used} / ${CAPACITY}`],['Free space',`${m.free} blocks`],['Largest free run',`${m.largest} blocks`],['Fragmentation',`${m.fragmentation}%`]
+        ].map(([label,value])=>`<article class="disk-stat"><span>${label}</span><strong>${value}</strong></article>`).join('');
+        $('fragFreeRegionCount').textContent=`${m.regions} free region${m.regions===1?'':'s'}`;
+        $('fragUtilizationFill').style.width=`${m.utilization}%`;
+        $('fragUtilizationText').textContent=`${m.utilization}% used`;
+        renderDisk(currentFiles,movedDestinations);
+        renderRegions(m.runs);
+        $('fragPrev').disabled=stepIndex===0 && !overrideState;
+        $('fragNext').disabled=stepIndex>=activeScenario().steps.length-1 && !overrideState;
+        $('fragRunDefrag').disabled=m.free===0 || m.regions<=1;
+    }
+
+    function showMessage(kind,message) {
+        const el=$('fragAllocationResult'); el.className='frag-result '+kind; el.textContent=message;
+    }
+
+    function clearMoves() { $('fragMoveDetails').hidden=true; $('fragMoveDetails').innerHTML=''; }
+
+    function loadStep(index, keepPlaying=false) {
+        if (!keepPlaying) stopPlay();
+        overrideState=null; clearMoves(); $('fragAllocationResult').className='frag-result'; $('fragAllocationResult').textContent='';
+        stepIndex=Math.max(0,Math.min(activeScenario().steps.length-1,index));
+        const step=activeScenario().steps[stepIndex];
+        renderScenario(step.title,step.text,step.files,`Step ${stepIndex+1} of ${activeScenario().steps.length}`);
+    }
+
+    function loadScenario(key) {
+        scenarioKey=key; $('fragRequestSize').value=activeScenario().request; loadStep(0);
+    }
+
+    function stopPlay() {
+        if (playTimer) { clearInterval(playTimer); playTimer=null; }
+        $('fragPlay').textContent='▶ Play story';
+    }
+
+    function playStory() {
+        if (playTimer) { stopPlay(); return; }
+        if (overrideState || stepIndex>=activeScenario().steps.length-1) loadStep(0);
+        $('fragPlay').textContent='Ⅱ Pause';
+        playTimer=setInterval(()=>{
+            if (stepIndex>=activeScenario().steps.length-1) { stopPlay(); return; }
+            loadStep(stepIndex+1,true);
+            $('fragPlay').textContent='Ⅱ Pause';
+        },2300);
+    }
+
+    function compactScenarioFiles(files) {
+        let cursor=0; const compacted=[]; const moves=[];
+        [...files].sort((a,b)=>a.start-b.start).forEach(file=>{
+            compacted.push({...file,start:cursor});
+            if (file.start!==cursor) {
+                for (let offset=0;offset<file.size;offset++) moves.push({file:file.name,from:file.start+offset,to:cursor+offset});
+            }
+            cursor+=file.size;
+        });
+        return {files:compacted,moves};
+    }
+
+    async function runScenarioDefrag() {
+        stopPlay();
+        const before=metrics(currentFiles);
+        const ordered=[...currentFiles].sort((a,b)=>a.start-b.start);
+        let working=cloneFiles(currentFiles);
+        let cursor=0;
+        const moves=[];
+        let probe=0; let needsMovement=false;
+        ordered.forEach(file=>{ if (file.start!==probe) needsMovement=true; probe+=file.size; });
+        if (!needsMovement) {
+            showMessage('success','The occupied files are already packed together. Defragmentation does not need to move any blocks.');
+            return;
+        }
+        $('fragRunDefrag').disabled=true;
+        $('fragTryAllocation').disabled=true;
+        for (let index=0;index<ordered.length;index++) {
+            const file=ordered[index];
+            const target=cursor;
+            if (file.start!==target) {
+                const oldStart=file.start;
+                const fileMoves=[];
+                for (let offset=0;offset<file.size;offset++) {
+                    fileMoves.push({file:file.name,from:oldStart+offset,to:target+offset});
+                }
+                moves.push(...fileMoves);
+                working=working.filter(item=>item.name!==file.name);
+                working.push({...file,start:target});
+                const destinations=new Set(moves.map(move=>move.to));
+                overrideState={files:working};
+                renderScenario(`Moving file ${file.name}: blocks ${oldStart}–${oldStart+file.size-1} → ${target}–${target+file.size-1}`,
+                    `Compaction is moving File ${file.name} towards the beginning of the disk. The file's logical data order is preserved. The OS must update the file's block map (and linked pointers or index entries where applicable).`,
+                    working,`Move ${moves.length} of ${ordered.reduce((sum,item)=>sum+item.size,0)} blocks`,destinations);
+                await new Promise(resolve=>setTimeout(resolve,420));
+            }
+            cursor+=file.size;
+        }
+        const after=metrics(working);
+        overrideState={files:working};
+        const moved=new Set(moves.map(move=>move.to));
+        renderScenario('Defragmentation completed — free space is consolidated',
+            `The simulator moved ${moves.length} occupied blocks while preserving file order. Before: ${before.regions} free regions, largest ${before.largest}. After: ${after.regions} free region, largest ${after.largest}. File data stays the same; only its physical block locations and address references are updated.`,
+            working,'Compacted result',moved);
+        $('fragMoveDetails').hidden=false;
+        $('fragMoveDetails').innerHTML=`<h4>Block movement log (${moves.length} blocks moved)</h4><div style="overflow:auto"><table><thead><tr><th>File</th><th>Old block</th><th>New block</th></tr></thead><tbody>${moves.map(move=>`<tr><td>${move.file}</td><td>${move.from}</td><td>${move.to}</td></tr>`).join('')}</tbody></table></div>`;
+        showMessage('success',`Defragmentation brought ${before.free} free blocks together into one region of ${after.largest} blocks.`);
+        $('fragTryAllocation').disabled=false;
+    }
+
+    function tryContiguousAllocation() {
+        const m=metrics(currentFiles); const size=requestSize();
+        const run=m.runs.find(region=>region.size>=size);
+        if (!run) {
+            const message=m.free>=size
+                ? `Allocation failed: ${m.free} free blocks exist, but the largest continuous region is only ${m.largest} blocks. The request needs ${size} consecutive blocks. This is external fragmentation. Linked allocation could still use scattered blocks; indexed allocation could use them too if there are at least ${size+1} free blocks (including its index block).`
+                : `Allocation failed: only ${m.free} free blocks exist, but the file needs ${size}. There is not enough total free capacity; defragmentation cannot solve this.`;
+            showMessage('warning',message); return;
+        }
+        const name='NEW'; const next=cloneFiles(currentFiles); next.push({name,start:run.start,size});
+        overrideState={files:next};
+        const moved=new Set(); renderScenario('Contiguous allocation succeeded',`A new ${size}-block file was placed in blocks ${run.start}–${run.start+size-1}. The operating system found one continuous free region large enough for the request.`,next,'Allocation result',moved);
+        showMessage('success',`Success: new file allocated to blocks ${run.start}–${run.start+size-1}.`);
+    }
+
+    $('fragScenario').addEventListener('change',event=>loadScenario(event.target.value));
+    $('fragRequestSize').addEventListener('change',()=>{
+        if (overrideState) renderScenario('Current simulation state', 'The disk layout is unchanged. Run the allocation check again with the new requested file size.',currentFiles,'Custom state',movedDestinations);
+        else loadStep(stepIndex);
+    });
+    $('fragPrev').addEventListener('click',()=>loadStep(stepIndex-1));
+    $('fragNext').addEventListener('click',()=>loadStep(stepIndex+1));
+    $('fragReset').addEventListener('click',()=>loadStep(0));
+    $('fragPlay').addEventListener('click',playStory);
+    $('fragRunDefrag').addEventListener('click',runScenarioDefrag);
+    $('fragTryAllocation').addEventListener('click',tryContiguousAllocation);
+
+    // The saved-disk panel is separate from the non-destructive teaching scenario.
+    function renderLiveDisk(rows) {
+        $('liveDiskGrid').innerHTML=rows.map(row=>{
+            const owner=row.file_id===null?null:(row.file_name||`F${row.file_id}`);
+            const token=owner?String(owner).charAt(0).toUpperCase():'FREE';
+            const key=owner?String(row.file_id):'free';
+            const classes=['file-a','file-b','file-c','file-d','file-e','file-f','file-g','file-h','file-i'];
+            const klass=owner?classes[(Number(row.file_id)||0)%classes.length]:'free';
+            const indexClass=row.block_type==='index'?'index-block':'';
+            return `<div class="frag-block ${klass} ${indexClass}" style="--block-index:${Number(row.block_number)%24}" title="Block ${row.block_number}: ${owner||'Free'}${row.block_type==='index'?' (index block)':''}"><span class="number">${row.block_number}</span><span class="owner">${row.block_type==='index'?'IDX':token}</span></div>`;
+        }).join('');
+    }
+
+    function renderLiveAnalysis(analysis) {
+        const req=Math.max(1,Number($('liveRequestSize').value)||1);
+        const check=analysis.allocation_check;
+        $('liveFragMetrics').innerHTML=[
+            ['Disk capacity',`${analysis.total_blocks} blocks`],['Allocated',`${analysis.used_blocks} blocks`],['Available',`${analysis.free_blocks} blocks`],['Largest free run',`${analysis.largest_contiguous_free_region} blocks`],['Fragmentation',`${analysis.external_fragmentation_percent}%`]
+        ].map(([label,value])=>`<article class="disk-stat"><span>${label}</span><strong>${value}</strong></article>`).join('');
+        $('liveUtilizationFill').style.width=`${analysis.utilization_percent}%`;
+        $('liveUtilizationText').textContent=`${analysis.utilization_percent}% used`;
+        renderLiveDisk(analysis.disk_blocks||[]);
+        renderRegions(analysis.free_regions,'liveFragRegions');
+        $('liveDiskCaption').textContent=`${analysis.total_blocks} blocks · ${analysis.severity}`;
+        if (check) {
+            $('liveFragResult').className='frag-result '+(check.outcome==='success'?'success':'warning');
+            $('liveFragResult').textContent=check.explanation;
+        }
+    }
+
+    async function refreshLiveAnalysis() {
+        const req=Math.max(1,Number($('liveRequestSize').value)||1);
+        const response=await fetch(`/api/filesystem/fragmentation?request_blocks=${req}`);
+        const data=await response.json();
+        if (!response.ok || !data.success) throw new Error(data.message||'Could not read saved disk.');
+        renderLiveAnalysis(data.analysis);
+    }
+
+    $('liveRefresh').addEventListener('click',()=>refreshLiveAnalysis().catch(error=>{
+        $('liveFragResult').className='frag-result error'; $('liveFragResult').textContent=error.message;
+    }));
+    $('liveRequestSize').addEventListener('change',()=>refreshLiveAnalysis().catch(error=>{
+        $('liveFragResult').className='frag-result error'; $('liveFragResult').textContent=error.message;
+    }));
+    $('liveDefrag').addEventListener('click',async()=>{
+        if (!confirm('This will update the saved virtual disk and file block mappings. Continue?')) return;
+        const button=$('liveDefrag'); button.disabled=true; button.textContent='Defragmenting…';
+        try {
+            const response=await fetch('/api/filesystem/defragment',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+            const data=await response.json();
+            if (!response.ok || !data.success) throw new Error(data.message||'Defragmentation failed.');
+            renderLiveAnalysis({...data.after,disk_blocks:data.disk_after});
+            const moved=data.result.moves||[];
+            $('liveMoveDetails').hidden=false;
+            $('liveMoveDetails').innerHTML=moved.length
+                ? `<h4>Saved-disk block movement (${moved.length} blocks moved)</h4><div style="overflow:auto"><table><thead><tr><th>File</th><th>Block type</th><th>Old block</th><th>New block</th></tr></thead><tbody>${moved.map(move=>`<tr><td>${move.file_name}</td><td>${move.block_type}</td><td>${move.old_block}</td><td>${move.new_block}</td></tr>`).join('')}</tbody></table></div>`
+                : '<h4>No block movement required</h4><p>The saved disk was already compact.</p>';
+            $('liveFragResult').className='frag-result success';
+            $('liveFragResult').textContent=`${data.message} External-fragmentation indicator: ${data.before.external_fragmentation_percent}% → ${data.after.external_fragmentation_percent}%. ${data.result.moved_blocks} blocks moved.`;
+        } catch(error) {
+            $('liveFragResult').className='frag-result error'; $('liveFragResult').textContent=error.message;
+        } finally { button.disabled=false; button.textContent='Defragment saved disk'; }
+    });
+
+    // Keep the two disk views in one uncluttered workspace. The saved disk is refreshed when opened.
+    document.querySelectorAll('[data-disk-tab]').forEach(tab => {
+        tab.addEventListener('click', () => {
+            const target = tab.dataset.diskTab;
+            document.querySelectorAll('[data-disk-tab]').forEach(item => {
+                const active = item === tab;
+                item.classList.toggle('active', active);
+                item.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+            document.querySelectorAll('[data-disk-panel]').forEach(panel => {
+                panel.hidden = panel.dataset.diskPanel !== target;
+            });
+            if (target === 'saved') refreshLiveAnalysis().catch(error => {
+                $('liveFragResult').className='frag-result error';
+                $('liveFragResult').textContent=error.message;
+            });
+        });
+    });
+
+    loadScenario('external');
+    refreshLiveAnalysis().catch(error=>{
+        $('liveFragResult').className='frag-result error'; $('liveFragResult').textContent=error.message;
+    });
+})();
+</script>
+<script src="{{ url_for('static', filename='js/visualization.js', v='20261206-final2') }}"></script>
+{% endblock %}

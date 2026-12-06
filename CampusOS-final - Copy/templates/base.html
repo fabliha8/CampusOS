@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#091426">
+    <title>{% block title %}CampusOS{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='20261206-final2') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/refined.css', v='20261206-final2') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='20261206-final2') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/module-refresh.css', v='20261206-final2') }}">
+    {% block head_extra %}{% endblock %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/final-polish.css', v='20261206-final2') }}">
+</head>
+<body>
+<div class="app-container">
+    <aside class="sidebar">
+        <div class="sidebar-bubble-field" aria-hidden="true">
+            <i style="--bubble-x:7%;--bubble-size:4px;--bubble-duration:13s;--bubble-delay:-3s"></i>
+            <i style="--bubble-x:19%;--bubble-size:7px;--bubble-duration:17s;--bubble-delay:-11s"></i>
+            <i style="--bubble-x:31%;--bubble-size:3px;--bubble-duration:11s;--bubble-delay:-6s"></i>
+            <i style="--bubble-x:43%;--bubble-size:5px;--bubble-duration:15s;--bubble-delay:-8s"></i>
+            <i style="--bubble-x:57%;--bubble-size:8px;--bubble-duration:19s;--bubble-delay:-13s"></i>
+            <i style="--bubble-x:68%;--bubble-size:4px;--bubble-duration:12s;--bubble-delay:-2s"></i>
+            <i style="--bubble-x:79%;--bubble-size:6px;--bubble-duration:16s;--bubble-delay:-10s"></i>
+            <i style="--bubble-x:91%;--bubble-size:3px;--bubble-duration:10s;--bubble-delay:-5s"></i>
+            <i style="--bubble-x:13%;--bubble-size:5px;--bubble-duration:18s;--bubble-delay:-15s"></i>
+            <i style="--bubble-x:37%;--bubble-size:3px;--bubble-duration:14s;--bubble-delay:-9s"></i>
+            <i style="--bubble-x:63%;--bubble-size:5px;--bubble-duration:12s;--bubble-delay:-7s"></i>
+            <i style="--bubble-x:86%;--bubble-size:7px;--bubble-duration:20s;--bubble-delay:-17s"></i>
+            <i style="--bubble-x:25%;--bubble-size:4px;--bubble-duration:16s;--bubble-delay:-4s"></i>
+            <i style="--bubble-x:73%;--bubble-size:3px;--bubble-duration:11s;--bubble-delay:-1s"></i>
+        </div>
+        <a class="brand" href="{{ url_for('dashboard') }}" aria-label="CampusOS home">
+            <span class="brand-mark">OS</span>
+            <span class="brand-copy"><strong>CampusOS</strong><small>Operating Systems Studio</small></span>
+        </a>
+        <div class="sidebar-section-label">WORKSPACE</div>
+        <nav class="navigation" aria-label="Main navigation">
+            <a href="{{ url_for('dashboard') }}" class="{{ 'active' if active_page == 'dashboard' else '' }}"><span class="nav-icon">⌂</span><span>Overview</span></a>
+            <a href="{{ url_for('students') }}" class="{{ 'active' if active_page == 'students' else '' }}"><span class="nav-icon">♙</span><span>Students</span></a>
+            <a href="{{ url_for('courses') }}" class="{{ 'active' if active_page == 'courses' else '' }}"><span class="nav-icon">▤</span><span>Courses</span></a>
+            <a href="{{ url_for('filesystem') }}" class="{{ 'active' if active_page == 'filesystem' else '' }}"><span class="nav-icon">▣</span><span>File System</span></a>
+            <div class="sidebar-section-label nav-spacer">SIMULATORS</div>
+            <a href="{{ url_for('scheduling') }}" class="{{ 'active' if active_page == 'scheduling' else '' }}"><span class="nav-icon">⇄</span><span>Disk Scheduling</span></a>
+            <a href="{{ url_for('visualization') }}" class="{{ 'active' if active_page == 'visualization' else '' }}"><span class="nav-icon">▦</span><span>Disk Visualization</span></a>
+            <a href="{{ url_for('cache') }}" class="{{ 'active' if active_page == 'cache' else '' }}"><span class="nav-icon">◫</span><span>LRU Buffer Cache</span></a>
+            <a href="{{ url_for('analytics') }}" class="{{ 'active' if active_page == 'analytics' else '' }}"><span class="nav-icon">▥</span><span>Analytics</span></a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div class="topbar-title">
+                <div class="topbar-kicker">CAMPUSOS / {% block breadcrumb %}WORKSPACE{% endblock %}</div>
+                <h2>{% block page_heading %}Overview{% endblock %}</h2>
+            </div>
+        </header>
+        <section class="page-content">
+            {% block content %}{% endblock %}
+        </section>
+    </main>
+</div>
+<script src="{{ url_for('static', filename='js/app.js', v='20261206-final2') }}"></script>
+</body>
+</html>
